@@ -1,8 +1,23 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
-import { thumbUrl } from './youtube';
+import { posterUrl, thumbUrl } from './youtube';
 import { colors } from './theme';
+
+// Full-screen poster shown while the player loads (or for off-screen pages).
+// Uses YouTube's true 9:16 oardefault image so it fills like a reel; falls back
+// to the 16:9 thumbnail only if that doesn't exist (e.g. a parent-added video).
+function Poster({ id, width, height }) {
+  const [uri, setUri] = useState(posterUrl(id));
+  return (
+    <Image
+      source={{ uri }}
+      style={{ width, height }}
+      resizeMode="cover"
+      onError={() => uri !== thumbUrl(id) && setUri(thumbUrl(id))}
+    />
+  );
+}
 
 // One full-screen page of the vertical feed. Only the active page mounts a
 // real player; the rest show a lightweight thumbnail for performance.
@@ -49,6 +64,10 @@ export default function ReelItem({
               play={playing}
               mute={muted}
               videoId={video.id}
+              // Android WebView refuses to autoplay by default; this swaps in a
+              // desktop UA so YouTube lets the video start on its own — without
+              // it, every reel is stuck on an untappable play button.
+              forceAndroidAutoplay
               onReady={() => setReady(true)}
               onChangeState={onState}
               onError={() => onError && onError(video)}
@@ -71,11 +90,7 @@ export default function ReelItem({
 
           {!ready && (
             <View style={styles.fill} pointerEvents="none">
-              <Image
-                source={{ uri: thumbUrl(video.id) }}
-                style={{ width, height }}
-                resizeMode="contain"
-              />
+              <Poster id={video.id} width={width} height={height} />
             </View>
           )}
 
@@ -97,11 +112,7 @@ export default function ReelItem({
           )}
         </>
       ) : (
-        <Image
-          source={{ uri: thumbUrl(video.id) }}
-          style={{ width, height }}
-          resizeMode="contain"
-        />
+        <Poster id={video.id} width={width} height={height} />
       )}
     </View>
   );

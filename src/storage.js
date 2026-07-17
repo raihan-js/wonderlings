@@ -9,7 +9,9 @@ const K = {
   manual: '@wonderlings/manual',
   settings: '@wonderlings/settings',
   cache: '@wonderlings/cache',
-  shortsCache: '@wonderlings/shortsCache',
+  // v2: switched vertical detection from the /shorts/ redirect to the
+  // oardefault.jpg 200/404 check — the new key discards any stale results.
+  shortsCache: '@wonderlings/vertCache_v2',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -53,6 +55,6 @@ export const saveSettings = (s) => saveJSON(K.settings, s);
 export const loadCache = () => loadJSON(K.cache, { dateKey: null, videos: [] });
 export const saveCache = (obj) => saveJSON(K.cache, obj);
 
-// { videoId: isShort } — so each video is network-checked at most once.
+// { videoId: isVertical } — so each video is network-checked at most once.
 export const loadShortsCache = () => loadJSON(K.shortsCache, {});
 export const saveShortsCache = (c) => saveJSON(K.shortsCache, c);

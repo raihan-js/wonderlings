@@ -27,11 +27,15 @@ export const DEFAULT_SOURCES = [
   { id: 'UCcdwLMPsaU2ezNSJU1nFoBQ', name: 'Pinkfong · Baby Shark', region: 'KR', category: 'Songs', type: 'channel', enabled: true },
   { id: 'UCKAqou7V9FAWXpZd9xtOg3Q', name: 'Little Baby Bum',   region: 'UK', category: 'Songs',    type: 'channel', enabled: true },
   { id: 'UCJkWoS4RsldA1coEIot5yDA', name: 'Mother Goose Club', region: 'US', category: 'Songs',    type: 'channel', enabled: true },
+  { id: 'UCLsooMJoIpl_7ux2jvdPB-Q', name: 'Super Simple Songs',region: 'CA', category: 'Songs',    type: 'channel', enabled: true },
+  { id: 'UC4NALVCmcmL5ntpV0thoH6w', name: 'LooLoo Kids',       region: 'RO', category: 'Songs',    type: 'channel', enabled: true },
 
   // Learning, numbers & exploring
   { id: 'UCPlwvN0w4qFSP1FllALB92w', name: 'Numberblocks',      region: 'UK', category: 'Learning', type: 'channel', enabled: true },
   { id: 'UCoookXUzPciGrEZEXmh4Jjg', name: 'Sesame Street',     region: 'US', category: 'Learning', type: 'channel', enabled: true },
   { id: 'UC5PYHgAzJ1wLEidB58SK6Xw', name: 'Blippi',            region: 'US', category: 'Learning', type: 'channel', enabled: true },
+  { id: 'UCdknlZNiH-2VWrvjXkx9dJA', name: 'Pocoyo',            region: 'ES', category: 'Learning', type: 'channel', enabled: true },
+  { id: 'UCTl91e4cxOjpphrLuNXVQ2A', name: 'Lingokids',         region: 'US', category: 'Learning', type: 'channel', enabled: true },
 
   // Shows & stories (mixed kids shows, all vertical Shorts clips)
   { id: 'UCAJnyTWJPpKXuwgWQDdNWrQ', name: 'Netflix Jr',        region: 'US', category: 'Shows',    type: 'channel', enabled: true },
@@ -60,6 +64,8 @@ export const SUGGESTED_SOURCES = [
 
 // Verified vertical Shorts — instant content on first launch / on web preview
 // (browsers block the live YouTube fetch, so the seed is what shows there).
+// Every id below is checked to be a TRUE 9:16 vertical (its oardefault.jpg
+// exists). Keep it that way when editing — a 16:9 video here shows letterboxed.
 export const SEED_VIDEOS = [
   { id: 'aRGlZev1440', title: 'Can Blippi Get The Mandalorian to Dance? 🕺🤖', channelName: 'Blippi' },
   { id: 'z2Ec6jpd7JI', title: 'Blippi Makes a Paper Bunny DANCE! 🐰', channelName: 'Blippi' },
@@ -79,18 +85,22 @@ export const SEED_VIDEOS = [
   { id: 'ASq-vnESptg', title: 'All About Numberblock 2! | Learn to Count', channelName: 'Numberblocks' },
   { id: 'o1Xe4kSqkMo', title: 'Quick Fire Math | Learn to Count for Kids', channelName: 'Numberblocks' },
   { id: '3SPagmUIrK4', title: 'High Five! | Numberblocks Live Stage Show', channelName: 'Numberblocks' },
-  { id: 'E3tgag5Zhe8', title: 'Sesame Street Band! 🎹🎷🦆', channelName: 'Sesame Street' },
   { id: 'TFWij-S6vBI', title: "Cookie Monster's Self Portrait", channelName: 'Sesame Street' },
   { id: '2InOz5mOyKM', title: "Who's Package Can This Be?", channelName: 'Sesame Street' },
-  { id: '0xGXLBjcMlI', title: 'Help Jill pick the perfect outfit! 👗👑', channelName: 'Little Angel' },
-  { id: 'Ut3BkJXFh60', title: "Jill's magic puzzle! 🧩🩷", channelName: 'Little Angel' },
-  { id: '2W_isOBEb9c', title: "Let's Style Jill's Yarn Hair! 💇🏻‍♀️", channelName: 'Little Angel' },
-  { id: 'N-hgxUXK7tY', title: "Let's Explore the Outdoors! 🦋 Butterflies!", channelName: 'Bebefinn' },
+  { id: '3XdchNfVGXo', title: "Don't Eat the Birthday Cake! 🎂", channelName: 'Sesame Street' },
+  { id: 'sZJSqxF_rkA', title: "It's Raining Cookies! 🍪", channelName: 'Sesame Street' },
   { id: 'PySMzpPS7-A', title: 'Go Potty Right Now! 💩🚽', channelName: 'Bebefinn' },
-  { id: 'IOxEmuKc5hg', title: '1, 2, 3! Count Sea Friends with Bebefinn! 🦈', channelName: 'Bebefinn' },
-  { id: '_xc8vkIQWSg', title: 'Blippi Raptor Chase 🦖🦕', channelName: 'T-Rex Ranch' },
-  { id: 'zRBc9CWK01o', title: 'T-Rex Stole The Training Guide! 🦖', channelName: 'T-Rex Ranch' },
-  { id: 'e-FefANmtEY', title: 'Can You Pass T-Rex Training? 🦕', channelName: 'T-Rex Ranch' },
+  { id: 'J1N6d1-VFqQ', title: 'Ocean Friends 🐠', channelName: 'Hey Bear Sensory' },
+  { id: 'DKO2Grk3NfY', title: 'Say hello to Lemon! 🍋', channelName: 'Hey Bear Sensory' },
+  { id: 'mEpjYv59NrM', title: 'Say Hello to Bizzy! 🐝', channelName: 'Hey Bear Sensory' },
+  { id: 'nzFKnQcL_NM', title: 'Get Dancing with Baa Baa and Mary! 💃', channelName: 'Mother Goose Club' },
+  { id: 'x2nI8d3K35M', title: 'Get on the banana boat! 🍌⛵', channelName: 'Mother Goose Club' },
+  { id: 'xIOWrybCfKk', title: "Learn Colors With Music! 🎵🌈", channelName: 'Cocomelon' },
+  { id: '2XMT9XZxMjc', title: "Let's Make COOKIES Together! 🍪", channelName: 'Cocomelon' },
+  { id: 'nzq_WSGXHKA', title: 'Can you name this vehicle? 🚒', channelName: 'Little Baby Bum' },
+  { id: 'pmzyy5fpE3c', title: 'Baby Shark Swim Break 🦈🏝️', channelName: 'Pinkfong · Baby Shark' },
+  { id: '-e1gIwYdVKM', title: 'Race with PJ Masks and collect gems! 💎', channelName: 'Netflix Jr' },
+  { id: 'fKR2cn3FKKA', title: 'Why is the glacier PINK? 🦩🧊 Octonauts', channelName: 'Netflix Jr' },
 ];
 
 // Language guard: South-Asian scripts only (Devanagari…Sinhala, U+0900–U+0DFF).
@@ -99,4 +109,4 @@ export const BLOCKED_SCRIPT = /[ऀ-෿]/;
 
 // Bump whenever SEED_VIDEOS / DEFAULT_SOURCES change — invalidates the on-device
 // day-cache so users immediately get the new content instead of yesterday's.
-export const CONTENT_VERSION = 4;
+export const CONTENT_VERSION = 5;

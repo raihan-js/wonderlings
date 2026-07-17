@@ -21,6 +21,12 @@ export function thumbUrl(id) {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
 
+// Original-aspect-ratio thumbnail — for a vertical Short this is a true 9:16
+// image, so it makes a clean full-screen poster while the player loads.
+export function posterUrl(id) {
+  return `https://i.ytimg.com/vi/${id}/oardefault.jpg`;
+}
+
 // Accepts a raw 11-char id, or any watch / youtu.be / shorts / embed URL.
 export function parseVideoId(input = '') {
   const s = String(input).trim();
@@ -137,26 +143,25 @@ export async function fetchVideoMeta(id) {
   return { title: 'Video', channelName: 'Added by you' };
 }
 
-// Is this video a real vertical Short? youtube.com/shorts/<id> stays on that
-// URL for a Short but redirects to /watch for a landscape video. Returns
-// true / false, or null if the check couldn't be made (e.g. CORS on web).
-export async function isShort(id) {
+// Is this video a real vertical (9:16) reel? YouTube only generates the
+// "original aspect ratio" thumbnail (oardefault.jpg) for non-16:9 uploads, i.e.
+// portrait Shorts — a normal landscape video 404s. This is a plain 200/404
+// check on the image CDN, so it has none of the redirect-URL flakiness the old
+// youtube.com/shorts/<id> HEAD had on Android. Returns true / false, or null if
+// the check couldn't be made (e.g. offline, or CORS on web preview).
+export async function isVertical(id) {
   try {
-    const r = await fetch('https://www.youtube.com/shorts/' + id, {
-      method: 'HEAD',
-      redirect: 'follow',
-    });
-    if (typeof r.url === 'string' && r.url.length) return r.url.includes('/shorts/');
+    const r = await fetch(posterUrl(id), { method: 'HEAD' });
+    if (r.status === 200) return true;
+    if (r.status === 404) return false;
     return null;
   } catch (e) {
     return null;
   }
 }
 
-const looksShortByTitle = (t = '') => /#\s*shorts?\b/i.test(t);
-
-// Keep only vertical Shorts. Uses a persisted { id: bool } cache so each id is
-// network-checked at most once. Titles tagged #shorts skip the network check.
+// Keep only true vertical reels. Uses a persisted { id: bool } cache so each id
+// is network-checked at most once.
 export async function filterToShorts(videos, cache = {}, concurrency = 8) {
   const nextCache = { ...cache };
   const result = [];
@@ -165,13 +170,12 @@ export async function filterToShorts(videos, cache = {}, concurrency = 8) {
   for (const v of videos) {
     if (nextCache[v.id] === true) { result.push(v); continue; }
     if (nextCache[v.id] === false) continue;
-    if (looksShortByTitle(v.title)) { nextCache[v.id] = true; result.push(v); continue; }
     toCheck.push(v);
   }
 
   for (let i = 0; i < toCheck.length; i += concurrency) {
     const batch = toCheck.slice(i, i + concurrency);
-    const flags = await Promise.all(batch.map((v) => isShort(v.id)));
+    const flags = await Promise.all(batch.map((v) => isVertical(v.id)));
     batch.forEach((v, k) => {
       if (flags[k] === true) { nextCache[v.id] = true; result.push(v); }
       else if (flags[k] === false) { nextCache[v.id] = false; }
