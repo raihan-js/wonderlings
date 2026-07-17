@@ -4,6 +4,27 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { posterUrl, thumbUrl } from './youtube';
 import { colors } from './theme';
 
+// react-native-youtube-iframe hard-codes the player to a 16:9 box pinned to the
+// top (`.container{padding-bottom:56.25%}`), so a vertical reel would only fill
+// a thin strip. We inject CSS to make the player fill the whole WebView, then
+// the 9:16 video fills the screen edge-to-edge like a real reel.
+const FILL_JS = `
+(function () {
+  try {
+    var box = 'top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;';
+    var css =
+      'html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden;}' +
+      '.container{position:fixed!important;padding:0!important;margin:0!important;' + box + '}' +
+      '.video{position:absolute!important;' + box + '}' +
+      'iframe{position:absolute!important;border:0!important;' + box + '}';
+    var st = document.createElement('style');
+    st.appendChild(document.createTextNode(css));
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+true;
+`;
+
 // Full-screen poster shown while the player loads (or for off-screen pages).
 // Uses YouTube's true 9:16 oardefault image so it fills like a reel; falls back
 // to the 16:9 thumbnail only if that doesn't exist (e.g. a parent-added video).
@@ -35,9 +56,16 @@ export default function ReelItem({
   const playerRef = useRef(null);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
+  // Start every reel muted: Android WebView only allows unattended autoplay when
+  // muted. Once it's actually playing we unmute (unless the parent chose muted).
+  const [soundOn, setSoundOn] = useState(false);
 
   const onState = useCallback(
     (state) => {
+      if (state === 'playing') {
+        setSoundOn(true); // it started on its own — safe to turn the sound on
+        return;
+      }
       if (state !== 'ended') return;
       // Force the feed forward so a toddler never lands on YouTube's replay /
       // "up next" screen. If auto-advance is off, just loop the current reel.
@@ -62,12 +90,10 @@ export default function ReelItem({
               height={height}
               width={width}
               play={playing}
-              mute={muted}
+              // Muted until it starts, then unmuted (see soundOn) — this is what
+              // makes it autoplay on its own without the untappable play button.
+              mute={muted || !soundOn}
               videoId={video.id}
-              // Android WebView refuses to autoplay by default; this swaps in a
-              // desktop UA so YouTube lets the video start on its own — without
-              // it, every reel is stuck on an untappable play button.
-              forceAndroidAutoplay
               onReady={() => setReady(true)}
               onChangeState={onState}
               onError={() => onError && onError(video)}
@@ -84,6 +110,7 @@ export default function ReelItem({
                 mediaPlaybackRequiresUserAction: false,
                 androidLayerType: 'hardware',
                 scrollEnabled: false,
+                injectedJavaScript: FILL_JS,
               }}
             />
           </View>
