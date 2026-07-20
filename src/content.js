@@ -43,6 +43,8 @@ export const DEFAULT_SOURCES = [
   // Shows & stories (mixed kids shows, all vertical Shorts clips)
   { id: 'UCAJnyTWJPpKXuwgWQDdNWrQ', name: 'Netflix Jr',        region: 'US', category: 'Shows',    type: 'channel', enabled: true },
   { id: 'UCUe6ZpY6TJ0no8jI4l2iLxw', name: 'Nick Jr',          region: 'US', category: 'Shows',    type: 'channel', enabled: true },
+  { id: 'UCk8GzjMOrta8yxDcKfylJYw', name: 'Kids Diana Show',   region: 'UA', category: 'Shows',    type: 'channel', enabled: true },
+  { id: 'UChGJGhZ9SOOHvBB0Y4DOO_w', name: "Ryan's World",      region: 'US', category: 'Shows',    type: 'channel', enabled: true },
 
   // Sensory / calm — gentle, colourful "ASMR"-style visuals for little ones
   { id: 'UCtf9cFBJkHVAf2qMqF01xYg', name: 'Hey Bear Sensory',  region: 'UK', category: 'Sensory',  type: 'channel', enabled: true },
@@ -63,10 +65,6 @@ export const SUGGESTED_SOURCES = [
   { id: 'UCAOtE1V7Ots4DjM8JLlrYgg', name: 'Peppa Pig',           region: 'UK', category: 'Shows',    type: 'channel' },
   { id: 'UCULYp1MAJ40W19qcm0FnTEw', name: 'Omar & Hana (English)', region: 'MY', category: 'Islamic', type: 'channel' },
   { id: 'UC4qDWzHgug7clf4-HeGpkpA', name: 'Club Baboo (dinosaurs)',region: 'NL', category: 'Dinosaurs',type: 'channel' },
-  // Wildly popular with toddlers but more toy-play / commercial than strictly
-  // educational — off by default; a parent can one-tap add them for more volume.
-  { id: 'UCk8GzjMOrta8yxDcKfylJYw', name: 'Kids Diana Show',      region: 'UA', category: 'Shows',    type: 'channel' },
-  { id: 'UChGJGhZ9SOOHvBB0Y4DOO_w', name: "Ryan's World",         region: 'US', category: 'Shows',    type: 'channel' },
 ];
 
 // Verified vertical Shorts — instant content on first launch / on web preview
@@ -137,4 +135,4 @@ export const BLOCKED_SCRIPT = /[ऀ-෿]/;
 
 // Bump whenever SEED_VIDEOS / DEFAULT_SOURCES change — invalidates the on-device
 // day-cache so users immediately get the new content instead of yesterday's.
-export const CONTENT_VERSION = 6;
+export const CONTENT_VERSION = 7;
