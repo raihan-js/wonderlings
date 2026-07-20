@@ -4,11 +4,15 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { posterUrl, thumbUrl } from './youtube';
 import { colors } from './theme';
 
-// react-native-youtube-iframe hard-codes the player to a 16:9 box pinned to the
-// top (`.container{padding-bottom:56.25%}`), so a vertical reel would only fill
-// a thin strip. We inject CSS to make the player fill the whole WebView, then
-// the 9:16 video fills the screen edge-to-edge like a real reel.
-const FILL_JS = `
+// Injected into the player WebView. Does two jobs:
+// 1. Fill: react-native-youtube-iframe hard-codes the player to a 16:9 box
+//    (`.container{padding-bottom:56.25%}`), so we override the CSS to fill the
+//    whole screen — the 9:16 video then fills edge-to-edge like a real reel.
+// 2. Autoplay: the library fires its playVideo effect BEFORE its muteVideo one,
+//    so its first play attempt is UNMUTED and Android/YouTube refuse it. We
+//    retry mute()->playVideo() (mute first!) until the player is actually
+//    playing, which is the reliable way to get unattended autoplay on Android.
+const PLAYER_JS = `
 (function () {
   try {
     var box = 'top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;';
@@ -20,6 +24,19 @@ const FILL_JS = `
     var st = document.createElement('style');
     st.appendChild(document.createTextNode(css));
     document.head.appendChild(st);
+
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      try {
+        if (window.player && typeof player.getPlayerState === 'function') {
+          if (player.getPlayerState() === 1) { clearInterval(iv); return; } // playing: stop so RN can unmute
+          player.mute();       // MUTE first...
+          player.playVideo();  // ...then play, so the browser allows it
+        }
+      } catch (e) {}
+      if (n > 30) clearInterval(iv); // give up after ~15s
+    }, 500);
   } catch (e) {}
 })();
 true;
@@ -59,9 +76,14 @@ export default function ReelItem({
   // Start every reel muted: Android WebView only allows unattended autoplay when
   // muted. Once it's actually playing we unmute (unless the parent chose muted).
   const [soundOn, setSoundOn] = useState(false);
+  // TEMPORARY on-screen diagnostic (rdy / player-state / error) so we can see on
+  // the device why a reel isn't playing. Remove once playback is confirmed.
+  const [dbgState, setDbgState] = useState('·');
+  const [dbgErr, setDbgErr] = useState('·');
 
   const onState = useCallback(
     (state) => {
+      setDbgState(state);
       if (state === 'playing') {
         setSoundOn(true); // it started on its own — safe to turn the sound on
         return;
@@ -96,7 +118,7 @@ export default function ReelItem({
               videoId={video.id}
               onReady={() => setReady(true)}
               onChangeState={onState}
-              onError={() => onError && onError(video)}
+              onError={(e) => setDbgErr(String(e))}
               initialPlayerParams={{
                 controls: false,
                 modestbranding: true,
@@ -110,9 +132,16 @@ export default function ReelItem({
                 mediaPlaybackRequiresUserAction: false,
                 androidLayerType: 'hardware',
                 scrollEnabled: false,
-                injectedJavaScript: FILL_JS,
+                injectedJavaScript: PLAYER_JS,
               }}
             />
+          </View>
+
+          {/* TEMPORARY diagnostic overlay — screenshot this if a reel won't play. */}
+          <View style={styles.dbg} pointerEvents="none">
+            <Text style={styles.dbgText}>
+              {video.id} · rdy:{ready ? 'Y' : 'N'} · st:{dbgState} · err:{dbgErr}
+            </Text>
           </View>
 
           {!ready && (
@@ -159,4 +188,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playIcon: { color: '#fff', fontSize: 34, marginLeft: 6 },
+  dbg: {
+    position: 'absolute',
+    top: 92,
+    alignSelf: 'center',
+    maxWidth: '92%',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  dbgText: { color: '#ffd400', fontSize: 12, fontWeight: '700' },
 });
