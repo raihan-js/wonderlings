@@ -8,11 +8,15 @@ import { colors } from './theme';
 // 1. Fill: react-native-youtube-iframe hard-codes the player to a 16:9 box
 //    (`.container{padding-bottom:56.25%}`), so we override the CSS to fill the
 //    whole screen — the 9:16 video then fills edge-to-edge like a real reel.
-// 2. Autoplay: the library fires its playVideo effect BEFORE its muteVideo one,
-//    so its first play attempt is UNMUTED and Android/YouTube refuse it. We
-//    retry mute()->playVideo() (mute first!) until the player is actually
-//    playing, which is the reliable way to get unattended autoplay on Android.
-const PLAYER_JS = `
+// 2. Autoplay + sound: Android/YouTube only allow unattended autoplay while
+//    MUTED, so we retry mute()->playVideo() (mute first!) until the player is
+//    actually playing. THEN, once it's playing, we unmute FROM INSIDE the
+//    WebView. Doing the unmute here (not via a React prop) is what fixes the
+//    "plays but silent" bug: the library drops any mute/unmute command sent
+//    before it reports ready, and the video often starts before that — so the
+//    prop-driven unmute got swallowed. From in here it always lands.
+// `wantSound` is baked in per-mount from the parent's mute setting.
+const buildPlayerJS = (wantSound) => `
 (function () {
   try {
     var box = 'top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;';
@@ -30,13 +34,18 @@ const PLAYER_JS = `
       n++;
       try {
         if (window.player && typeof player.getPlayerState === 'function') {
-          if (player.getPlayerState() === 1) { clearInterval(iv); return; } // playing: stop so RN can unmute
+          if (player.getPlayerState() === 1) {
+            // Playing! It autoplayed muted; now bring the sound up right here.
+            if (${wantSound ? 'true' : 'false'}) { player.unMute(); player.setVolume(100); }
+            clearInterval(iv);
+            return;
+          }
           player.mute();       // MUTE first...
           player.playVideo();  // ...then play, so the browser allows it
         }
       } catch (e) {}
       if (n > 30) clearInterval(iv); // give up after ~15s
-    }, 500);
+    }, 400);
   } catch (e) {}
 })();
 true;
@@ -118,7 +127,10 @@ export default function ReelItem({
               videoId={video.id}
               onReady={() => setReady(true)}
               onChangeState={onState}
-              onError={(e) => setDbgErr(String(e))}
+              onError={(e) => {
+                setDbgErr(String(e)); // keep the on-screen diagnostic...
+                if (onError) onError(video); // ...AND auto-skip the broken video
+              }}
               initialPlayerParams={{
                 controls: false,
                 modestbranding: true,
@@ -132,7 +144,7 @@ export default function ReelItem({
                 mediaPlaybackRequiresUserAction: false,
                 androidLayerType: 'hardware',
                 scrollEnabled: false,
-                injectedJavaScript: PLAYER_JS,
+                injectedJavaScript: buildPlayerJS(!muted),
               }}
             />
           </View>
@@ -140,7 +152,8 @@ export default function ReelItem({
           {/* TEMPORARY diagnostic overlay — screenshot this if a reel won't play. */}
           <View style={styles.dbg} pointerEvents="none">
             <Text style={styles.dbgText}>
-              {video.id} · rdy:{ready ? 'Y' : 'N'} · st:{dbgState} · err:{dbgErr}
+              {video.id} · rdy:{ready ? 'Y' : 'N'} · st:{dbgState} · snd:
+              {muted ? 'off' : soundOn ? 'Y' : 'N'} · err:{dbgErr}
             </Text>
           </View>
 
